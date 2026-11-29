@@ -84,7 +84,7 @@ st.subheader("당일 관객 수 기준 그래프")
 fig = px.bar(df.sort_values("당일 관객 수"), x="당일 관객 수", y="영화명", orientation="h",
              hover_data=["개봉일", "누적 관객 수"], labels={"영화명": ""})
 fig.update_layout(margin=dict(t=20, l=10, r=10, b=40))
-st.plotly_chart(fig, use_container_width=True)
+st.plotly_chart(fig, width="stretch")
 
 # ---------------------------------------------------------------- 1위 영화 집중도
 st.subheader("1위 영화 집중도 분석")
@@ -110,6 +110,6 @@ f1, s1 = donut(int(top["당일 관객 수"]), int(df["당일 관객 수"].sum() 
                "상위 10편의 관객 중 1위 영화의 비율", "#ef553b")
 f2, s2 = donut(int(top["상영 횟수"]), int(df["상영 횟수"].sum() - top["상영 횟수"]),
                "상위 10편의 상영 횟수 중 1위 영화의 비율", "#636efa")
-c1.plotly_chart(f1, use_container_width=True)
-c2.plotly_chart(f2, use_container_width=True)
+c1.plotly_chart(f1, width="stretch")
+c2.plotly_chart(f2, width="stretch")
 st.caption(f"분석 대상 1위 영화: {top['영화명']} (개봉일 {top['개봉일']}) · 조회 기간 {show_range}")

@@ -246,7 +246,7 @@ fig = px.bar(
     hover_data=["개봉일", "초반 관객 수", "정점 주차", "정점 관객 수"],
     labels={"증가 배율": "증가 배율(배)", "영화명": ""},
 )
-st.plotly_chart(fig, use_container_width=True)
+st.plotly_chart(fig, width="stretch")
 
 st.subheader("선택한 영화의 개봉 후 첫 20주")
 picked = st.selectbox("후보 가운데 한 편을 선택하십시오.", top["영화명"])
@@ -263,7 +263,7 @@ fig2 = px.line(
     labels={"주차": "개봉 후 주차", "주간관객": "주간 관객 수(명)"},
 )
 fig2.update_traces(connectgaps=False)       # 기록이 없는 구간은 선으로 잇지 않습니다
-st.plotly_chart(fig2, use_container_width=True)
+st.plotly_chart(fig2, width="stretch")
 
 st.info(
     "이 표는 역주행을 확정한 결과가 아니라 위에서 정한 조건으로 찾은 후보입니다. "

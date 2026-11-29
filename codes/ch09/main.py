@@ -64,7 +64,7 @@ st.subheader(f"분석에서 제외한 연도 ({len(dropped)}개)")
 st.dataframe(
     dropped[["연도", "유효날짜수"]].astype({"연도": str}),
     hide_index=True,
-    use_container_width=False,
+    width="content",
 )
 st.success(
     f"유효 날짜 {MIN_DAYS}일 이상인 연도 {len(kept)}개 "
@@ -123,7 +123,7 @@ fig2.update_layout(
     height=480,
     hovermode="closest",
 )
-st.plotly_chart(fig2, use_container_width=True)
+st.plotly_chart(fig2, width="stretch")
 
 c1, c2 = st.columns(2)
 c1.write("가장 더운 다섯 해")
@@ -189,7 +189,7 @@ fig3.add_annotation(
     font=dict(color="#888"),
 )
 fig3.update_layout(xaxis_title="연도", yaxis_title="연평균기온(℃)", height=480)
-st.plotly_chart(fig3, use_container_width=True)
+st.plotly_chart(fig3, width="stretch")
 
 st.latex(rf"y = {a:.6f}x {'+' if b >= 0 else '-'} {abs(b):.2f}")
 m1, m2, m3 = st.columns(3)
@@ -260,7 +260,7 @@ fig5.add_vline(x=2004.5, line_dash="dot", line_color="#888")
 fig5.update_xaxes(range=[int(kept["연도"].min()) - 2, last_year + 2])      # 학습·평가 구간에 맞춰 보기
 fig5.update_yaxes(range=[float(y.min()) - 1, float(y.max()) + 1])
 fig5.update_layout(xaxis_title="연도", yaxis_title="연평균기온(℃)", height=520)
-st.plotly_chart(fig5, use_container_width=True)
+st.plotly_chart(fig5, width="stretch")
 
 # 20차 곡선을 2050년까지 연장한 그래프는 따로 그린다.
 st.subheader("20차 곡선을 2050년까지 연장한 그래프")
@@ -273,7 +273,7 @@ fig6 = go.Figure(
 )
 fig6.add_vline(x=2004.5, line_dash="dot", line_color="#888")
 fig6.update_layout(xaxis_title="연도", yaxis_title="연평균기온(℃)", height=520)
-st.plotly_chart(fig6, use_container_width=True)
+st.plotly_chart(fig6, width="stretch")
 
 
 # ---------------------------------------------------------------- P7
@@ -316,7 +316,7 @@ with st.container(key="period_section"):
             "2050년 예측(℃)": ptable["2050년 예측(℃)"].map("{:.2f}".format),
         }),
         hide_index=True,
-        use_container_width=True,
+        width="stretch",
     )
 
     fig7 = go.Figure([scatter(kept, "연평균기온", "#b7bec9")])
@@ -345,4 +345,4 @@ with st.container(key="period_section"):
         height=520,
         legend=dict(orientation="h", y=1.02, yanchor="bottom"),
     )
-    st.plotly_chart(fig7, use_container_width=True)
+    st.plotly_chart(fig7, width="stretch")

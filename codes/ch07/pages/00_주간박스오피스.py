@@ -212,7 +212,7 @@ show_table(
 fig_acc = px.bar(top_acc.sort_values("누적 관객 수"), x="누적 관객 수", y="영화명", orientation="h",
                  hover_data=["개봉일", "가장 최근 집계 기간", "등장 주 수"],
                  labels={"영화명": "", "누적 관객 수": "누적 관객 수(명)"})
-st.plotly_chart(titled(fig_acc, "영화별 최근 누적 관객 수 TOP 10"), use_container_width=True)
+st.plotly_chart(titled(fig_acc, "영화별 최근 누적 관객 수 TOP 10"), width="stretch")
 
 
 # ---------------------------------------------------------------- 두 번째 기준: 연속 1위 기간
@@ -238,7 +238,7 @@ fig_run = px.bar(top_run.sort_values(["가장 긴 연속 1위 기간", "전체 1
                  x="가장 긴 연속 1위 기간", y="영화명", orientation="h",
                  hover_data=["개봉일", "전체 1위 횟수"],
                  labels={"영화명": "", "가장 긴 연속 1위 기간": "가장 긴 연속 1위 기간(주)"})
-st.plotly_chart(titled(fig_run, "연속 1위 기간이 긴 영화 TOP 10"), use_container_width=True)
+st.plotly_chart(titled(fig_run, "연속 1위 기간이 긴 영화 TOP 10"), width="stretch")
 
 
 # ---------------------------------------------------------------- 두 기준 비교
@@ -264,4 +264,4 @@ fig_cmp = px.scatter(
     labels={"누적 관객 수": "가장 최근 누적 관객 수(명)", "가장 긴 연속 1위 기간": "가장 긴 연속 1위 기간(주)"},
 )
 st.markdown(f"**{verdict}**")
-st.plotly_chart(titled(fig_cmp, "누적 관객 수와 연속 1위 기간 비교"), use_container_width=True)
+st.plotly_chart(titled(fig_cmp, "누적 관객 수와 연속 1위 기간 비교"), width="stretch")

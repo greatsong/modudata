@@ -126,7 +126,10 @@ def build_movie_table(df):
         rows.append({
             "영화명": name, "개봉일": opn,
             "첫달연월": yms[0], "마지막연월": yms[-1], "등장개월수": len(yms),
-            "첫달관객": aud[0], "둘째달관객": (aud[1] if len(aud) > 1 else 0.0),
+            # 두 번째 달 = 개봉한 달의 바로 다음 달. 그달 상위 100위에 기록이 없으면 0으로 둔다
+            # (실제 관객이 0명이라는 뜻이 아니라 자료에 기록이 없다는 뜻).
+            "첫달관객": aud[0],
+            "둘째달관객": float(sub.loc[sub["연월"] == next_ym(yms[0]), "VIEWNG_NMPR_CO"].fillna(0).sum()),
             "최종관객": float(np.sum(aud)),
             "스크린수": sub["TOT_SCRN_CO"].max(),
             "매출액": sub["SALES_PRICE"].fillna(0).sum(),
@@ -147,9 +150,9 @@ def build_movie_table(df):
     log.append({"단계": "개봉한 달에 처음 나타남", "남은 편수": len(step)})
     step = step[step["첫달관객"] > 0]
 
-    running = step[step["마지막연월"] == last_ym].copy()          # 아직 상영 중
+    running = step[step["마지막연월"] == last_ym].copy()          # 자료의 마지막 달에도 기록이 있음
     step = step[step["마지막연월"] != last_ym]
-    log.append({"단계": f"{last_ym[:4]}년 {int(last_ym[4:])}월에 기록이 있는 영화 제외(상영 중)",
+    log.append({"단계": f"{last_ym[:4]}년 {int(last_ym[4:])}월에도 기록이 있는 영화 제외",
                 "남은 편수": len(step)})
 
     hits = step["첫달연월"].apply(lambda y: DEFECT_YM in (y, next_ym(y)))
@@ -189,7 +192,7 @@ st.header("1. 파일을 합치고 열을 훑어보기")
 st.subheader("열 이름 열여덟 개의 뜻")
 st.dataframe(pd.DataFrame({"열 이름": list(COLUMN_MEANING),
                            "뜻": list(COLUMN_MEANING.values())}),
-             hide_index=True, use_container_width=True)
+             hide_index=True, width="stretch")
 
 raw, file_counts = load_files(files)
 c1, c2 = st.columns([1, 2])
@@ -204,7 +207,7 @@ with c2:
 miss = (raw[list(COLUMN_MEANING)].isna().mean() * 100).round(1).reset_index()
 miss.columns = ["열 이름", "빈 값 비율(%)"]
 st.write("열별 빈 값의 비율")
-st.dataframe(miss, hide_index=True, use_container_width=True)
+st.dataframe(miss, hide_index=True, width="stretch")
 
 # ── 프롬프트 '월별 합계를 그려 확인하기' ─────────────────────────────
 st.header("2. 합계가 이상한 달 찾기")
@@ -215,13 +218,13 @@ monthly["연월표시"] = monthly["연월"].str[:4] + "." + monthly["연월"].st
 fig = px.bar(monthly, x="연월표시", y="관객수합계", hover_data=["1위 영화"],
              labels={"연월표시": "연월", "관객수합계": "관객 수 합계(명)"})
 fig.update_xaxes(type="category")     # 연월을 날짜가 아니라 글자로 다뤄야 눈금이 28개 그대로 나온다
-st.plotly_chart(fig, use_container_width=True)
+st.plotly_chart(fig, width="stretch")
 
 check = raw.groupby("연월").agg(국적_종류=("NLTY_NM", "nunique")).reset_index()
 last100 = raw[raw["NO"] == 100].set_index("연월")["VIEWNG_NMPR_CO"]
 check["100위 영화 관객 수"] = check["연월"].map(last100)
 check = check.merge(monthly[["연월", "관객수합계"]], on="연월")
-st.dataframe(check, hide_index=True, use_container_width=True)
+st.dataframe(check, hide_index=True, width="stretch")
 
 empty_row = raw[list(COLUMN_MEANING)].isna().all(axis=1)
 all_empty = int(empty_row.sum())
@@ -240,9 +243,9 @@ c1.dataframe(row_log, hide_index=True)
 c2.dataframe(movie_log, hide_index=True)
 st.write(f"학습표 {len(train):,}편 · 최종 관객 중앙값 {train['최종관객'].median():,.0f}명 · "
          f"최종 관객 100만 명 이상 {(train['최종관객'] >= 1_000_000).sum()}편 · "
-         f"아직 상영 중이라 따로 보관한 영화 {len(running)}편")
+         f"자료의 마지막 달에도 기록이 있어 따로 보관한 영화 {len(running)}편")
 SHOW = ["영화명", "개봉일", "첫달일수", "첫달관객", "둘째달관객", "최종관객", "등장개월수", "스크린수"]
-st.dataframe(train.nlargest(10, "최종관객")[SHOW], hide_index=True, use_container_width=True)
+st.dataframe(train.nlargest(10, "최종관객")[SHOW], hide_index=True, width="stretch")
 
 # ── 프롬프트 '첫 달 관객과 최종 관객의 관계 보기' ────────────────────
 st.header("4. 어떤 값이 예측에 도움이 될까")
@@ -258,7 +261,7 @@ fig = px.scatter(train, x="첫달관객", y="최종관객", color="구분색",
                  hover_data=["영화명", "개봉일", "첫달일수"],
                  labels={"첫달관객": "첫 달 관객(명)", "최종관객": "최종 관객(명)",
                          "구분색": ""})
-st.plotly_chart(fig, use_container_width=True)
+st.plotly_chart(fig, width="stretch")
 
 # ── 프롬프트 '첫 달 일수 확인하기' ──────────────────────────────────
 band = pd.cut(train["첫달일수"], [0, 7, 14, 21, 31],
@@ -270,13 +273,13 @@ by_band = train.groupby(band, observed=False).agg(
 fig = px.bar(by_band, x="첫달일수", y="첫달비율중앙값",
              hover_data=["편수", "첫달관객중앙값"],
              labels={"첫달일수": "첫 달 일수", "첫달비율중앙값": "첫 달 관객 ÷ 최종 관객(중앙값)"})
-st.plotly_chart(fig, use_container_width=True)
-st.dataframe(by_band, hide_index=True, use_container_width=True)
+st.plotly_chart(fig, width="stretch")
+st.dataframe(by_band, hide_index=True, width="stretch")
 st.write("구간마다 최종 관객이 가장 많은 영화 세 편")
 st.dataframe(train.assign(구간=band).sort_values("최종관객", ascending=False)
              .groupby("구간", observed=False).head(3)
              .sort_values(["구간", "최종관객"], ascending=[True, False])
-             [["구간"] + SHOW[:6]], hide_index=True, use_container_width=True)
+             [["구간"] + SHOW[:6]], hide_index=True, width="stretch")
 
 # ── 프롬프트 '선형회귀 학습하고 평가하기' ───────────────────────────
 st.header("5. 첫 달 관객에 얼마를 곱하면 될까")
@@ -298,7 +301,7 @@ score = pd.DataFrame([
     {"모델": "③ ②를 로그로 바꿔 학습", "R²": r2_c, "평균 절대 오차(명)": mae_c},
 ])
 st.dataframe(score.style.format({"R²": "{:.3f}", "평균 절대 오차(명)": "{:,.0f}"}),
-             hide_index=True, use_container_width=True)
+             hide_index=True, width="stretch")
 
 # ── 프롬프트 '크게 빗나간 영화 찾기' ────────────────────────────────
 st.header("6. 크게 빗나간 영화 살펴보기")
@@ -309,15 +312,15 @@ fig = px.scatter(train, x="예측값", y="최종관객", log_x=True, log_y=True,
                  labels={"예측값": "예측한 최종 관객(명)", "최종관객": "실제 최종 관객(명)"})
 lim = [train[["예측값", "최종관객"]].values.min(), train[["예측값", "최종관객"]].values.max()]
 fig.add_trace(go.Scatter(x=lim, y=lim, mode="lines", name="예측 = 실제"))
-st.plotly_chart(fig, use_container_width=True)
+st.plotly_chart(fig, width="stretch")
 
 MISS = ["영화명", "개봉일", "첫달일수", "첫달관객", "둘째달관객", "최종관객", "예측값", "오차"]
 under, over = train.nlargest(6, "오차"), train.nsmallest(6, "오차")
 st.write("실제가 예측보다 훨씬 큰 영화")
-st.dataframe(under[MISS].round(0), hide_index=True, use_container_width=True)
+st.dataframe(under[MISS].round(0), hide_index=True, width="stretch")
 st.write(f"첫 달 일수 평균 {under['첫달일수'].mean():.1f}일")
 st.write("예측이 실제보다 훨씬 큰 영화")
-st.dataframe(over[MISS].round(0), hide_index=True, use_container_width=True)
+st.dataframe(over[MISS].round(0), hide_index=True, width="stretch")
 st.write(f"첫 달 일수 평균 {over['첫달일수'].mean():.1f}일")
 
 st.header("7. 로그 스케일로 바꿔 다시 학습하기")
@@ -326,13 +329,13 @@ train["두모델차이"] = (train["로그예측값"] - train["예측값"]).abs()
 st.write("바꾸기 전 모델과 로그 모델의 예측값 차이가 가장 큰 영화 다섯 편")
 st.dataframe(train.nlargest(5, "두모델차이")
              [["영화명", "개봉일", "첫달일수", "첫달관객", "최종관객", "예측값", "로그예측값"]].round(0),
-             hide_index=True, use_container_width=True)
+             hide_index=True, width="stretch")
 
 # ── 프롬프트 '흥행 예측 카드 만들기' ────────────────────────────────
 st.header("8. 흥행 예측 카드")
 log_model = LinearRegression().fit(log_feat, np.log1p(y))
 running = running.sort_values("첫달관객", ascending=False)
-pick = st.selectbox("아직 상영 중이어서 학습표에서 뺀 영화", running["영화명"].tolist())
+pick = st.selectbox("자료의 마지막 달에도 기록이 있어 학습표에서 뺀 영화", running["영화명"].tolist())
 row = running[running["영화명"] == pick].iloc[0]
 c1, c2 = st.columns(2)
 m1 = c1.number_input("첫 달 관객(명)", value=int(row["첫달관객"]), step=1000)
@@ -397,7 +400,7 @@ fig = px.scatter(grp, x="1인당매출", y="서울관객비율", color="유형",
                  hover_data=["영화명", "첫달비율", "둘째달비율", "등장개월수"],
                  labels={"1인당매출": "1인당 매출(원)", "서울관객비율": "서울 관객 비율",
                          "유형": ""})
-st.plotly_chart(fig, use_container_width=True)
+st.plotly_chart(fig, width="stretch")
 
 summary = grp.groupby("군집").agg(
     편수=("영화명", "size"), 첫달비율=("첫달비율", "mean"), 둘째달비율=("둘째달비율", "mean"),
@@ -412,4 +415,4 @@ if k == 6:
 st.dataframe(summary.style.format({"첫달비율": "{:.3f}", "둘째달비율": "{:.3f}",
                                    "등장개월수": "{:.2f}", "서울관객비율": "{:.3f}",
                                    "일인당매출": "{:,.0f}", "최종관객중앙값": "{:,.0f}"}),
-             hide_index=True, use_container_width=True)
+             hide_index=True, width="stretch")

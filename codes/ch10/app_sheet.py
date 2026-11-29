@@ -55,6 +55,7 @@ def today_counts(df):
     last = want.drop_duplicates(subset=["팀원"], keep="last")
     counts = last["메뉴"].value_counts()
     table = pd.DataFrame({"메뉴": MENUS, "득표 수": [int(counts.get(m, 0)) for m in MENUS]})
+    table = table.sort_values("득표 수", ascending=False, kind="stable")   # 득표가 많은 순서, 같으면 메뉴 목록 순서
     return last, table
 
 
@@ -113,7 +114,7 @@ def result_area():
             st.info(f"{len(last)}명 참여 · 공동 1위: {' · '.join(winners)} (각 {top}표)"
                     if len(winners) > 1 else f"{len(last)}명 참여 · 1위: {winners[0]} ({top}표)")
             fig = px.bar(table, x="득표 수", y="메뉴", orientation="h",
-                         category_orders={"메뉴": MENUS[::-1]},
+                         category_orders={"메뉴": table["메뉴"].tolist()[::-1]},   # 1위가 맨 위
                          labels={"득표 수": "투표 수 (표)", "메뉴": ""})
             fig.update_layout(height=300, xaxis=dict(dtick=1), margin=dict(t=10, b=10))
             st.plotly_chart(fig, config={"displayModeBar": False})
