@@ -41,6 +41,12 @@ function doPost(e) {
     if (!member || !menu || !type) {
       return json_({ ok: false, error: "member, menu, type이 모두 필요합니다" });
     }
+    // 정해 둔 메뉴와 구분 값만 저장한다. 다른 값이 들어오면 집계에서 빠지므로 처음부터 받지 않는다.
+    const MENUS = ["제육볶음", "스시", "수제버거", "파스타", "타코", "샐러드"];
+    const TYPES = ["희망메뉴", "식사완료"];
+    if (MENUS.indexOf(menu) < 0 || TYPES.indexOf(type) < 0) {
+      return json_({ ok: false, error: "정해진 메뉴와 구분 값만 저장할 수 있습니다" });
+    }
     // 여러 사람이 동시에 보내도 한 줄씩 차례대로 쓰도록 잠근다.
     // 잠그지 않으면 다른 요청이 사이에 줄을 더해 엉뚱한 줄의 시각을 고칠 수 있다.
     const lock = LockService.getScriptLock();

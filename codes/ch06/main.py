@@ -8,8 +8,6 @@ from datetime import date
 import streamlit as st
 import pandas as pd
 import plotly.express as px
-import plotly.graph_objects as go
-from plotly.subplots import make_subplots
 from googleapiclient.discovery import build
 from googleapiclient.errors import HttpError
 from kiwipiepy import Kiwi                     # 자바가 필요 없는 한글 형태소 분석기
@@ -167,6 +165,13 @@ with tab1:
             else:
                 best = recent.sort_values("조회수").iloc[-1]
 
+                # 최근 50편 카드 세 장(채널 카드 아래 줄)
+                d1, d2, d3 = st.columns(3)
+                d1.metric(f"최근 {len(recent)}편 총 좋아요", f"{recent['좋아요'].sum():,}")
+                d2.metric(f"최근 {len(recent)}편 평균 조회수", f"{recent['조회수'].mean():,.0f}")
+                total_views = recent["조회수"].sum()
+                d3.metric("좋아요 비율", f"{recent['좋아요'].sum() / total_views * 100:.2f}%" if total_views else "-")
+
                 recent["순서"] = range(1, len(recent) + 1)
                 fig = px.bar(recent, x="순서", y="조회수", color="형식", custom_data=["제목", "공개일", "좋아요"],
                              color_discrete_map={"쇼츠(3분 이하)": "#BBD3F2", "긴 영상": "#2A78D6"},
@@ -175,24 +180,12 @@ with tab1:
                 st.plotly_chart(fig, width="stretch")
                 st.write(f"최근 50편 중 최고 인기: **{best['제목']}** ({best['조회수']:,}회, {best['공개일']} 공개)")
 
-                # 조회수와 좋아요·댓글의 관계 - 두 패널 버블 차트. 원의 면적은 영상 길이, 값은 모두 API가 준 그대로
-                fig2 = make_subplots(rows=1, cols=2, horizontal_spacing=0.12)
-                sizeref = 2.0 * recent["길이(초)"].max() / (40.0 ** 2)
-                for col, y in [(1, "좋아요"), (2, "댓글")]:
-                    for form, color in [("쇼츠(3분 이하)", "#BBD3F2"), ("긴 영상", "#2A78D6")]:
-                        g = recent[recent["형식"] == form]
-                        fig2.add_trace(go.Scatter(
-                            x=g["조회수"], y=g[y], mode="markers", name=form, legendgroup=form, showlegend=(col == 1),
-                            marker=dict(size=g["길이(초)"], sizemode="area", sizeref=sizeref, sizemin=6,
-                                        color=color, opacity=0.75, line=dict(width=1, color="#6A8FC7")),
-                            customdata=g[["제목", "공개일", "길이(초)", "조회수", "좋아요", "댓글"]].values,
-                            hovertemplate="<b>%{customdata[0]}</b><br>공개 %{customdata[1]} · %{customdata[2]}초<br>"
-                                          "조회수 %{customdata[3]:,} · 좋아요 %{customdata[4]:,} · 댓글 %{customdata[5]:,}<extra></extra>"),
-                            row=1, col=col)
-                fig2.update_xaxes(type="log", title_text="조회수(회, 로그 눈금)")   # 값 차이가 커서 눈금 한 칸이 열 배
-                fig2.update_yaxes(type="log", title_text="좋아요(개)", row=1, col=1)
-                fig2.update_yaxes(type="log", title_text="댓글(개)", row=1, col=2)
-                fig2.update_layout(height=460, margin=dict(l=10, r=10, t=20, b=10), legend=dict(orientation="h", y=-0.28))
+                # 조회수와 좋아요의 관계 - 산점도(책 그림 6-18과 같은 선형 눈금)
+                fig2 = px.scatter(recent, x="조회수", y="좋아요", color="형식", custom_data=["제목", "공개일"],
+                                  color_discrete_map={"쇼츠(3분 이하)": "#7FA9E0", "긴 영상": "#2A78D6"},
+                                  labels={"조회수": "조회수(회)", "좋아요": "좋아요(개)", "형식": ""})
+                fig2.update_traces(marker=dict(size=10, opacity=0.8),
+                                   hovertemplate="<b>%{customdata[0]}</b><br>공개 %{customdata[1]}<br>조회수 %{x:,} · 좋아요 %{y:,}<extra></extra>")
                 st.plotly_chart(fig2, width="stretch")
 
 with tab2:
