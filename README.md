@@ -51,6 +51,7 @@ pop  = read_csv_flex(f"{BASE}/population_latest.csv", thousands=",")   # 인구(
 | `seoul_area_all.csv` | 8장 | utf-8 (BOM) | 7 KB | 서울 실시간 도시데이터 조회 장소 121곳(코드·지역명·분류·위도·경도) |
 | `seoul_area_xy.csv` | 책 밖 자료 | utf-8 | 1.6 KB | 서울 주요 명소 23곳 좌표 |
 | `boxoffice_monthly/*.csv` | 9장 | utf-8 (BOM) | 0.8 MB | 월별 박스오피스 상위 100편 28개(2024-01~2026-04) · 원본 그대로, 갱신하지 않는 고정본 |
+| `movies_first_month.csv` | 수업용 | utf-8 | 55 KB | 영화 1,043편의 첫 달 관객과 최종 관객(`영화명, 개봉일, 첫달일수, 첫달관객, 최종관객`) · 위 월별 자료를 9장 방법으로 정리한 고정본 |
 | `seoul_congestion_log.csv` | 8장 | utf-8 | 3.8 MB | 서울 실시간 혼잡도 로그 · **매시간 수집, 하루 한 번 반영** |
 | `danggok_meals_184.csv` | 수업용 | utf-8 | 25 KB | 당곡고 중식 184일 저장본 (2025-09-01~2026-09-30) · 갱신하지 않는 고정본 |
 
@@ -87,6 +88,7 @@ pop  = read_csv_flex(f"{BASE}/population_latest.csv", thousands=",")   # 인구(
 | `boundaries/*.geojson` (시도·시군구·서울동·경기동) | *파생* — `hangjeongdong.geojson`(**vuski/admdongkor**, **CC BY 4.0**)을 dissolve·필터 | [github.com/vuski/admdongkor](https://github.com/vuski/admdongkor) |
 | `seoul_area_all.csv`, `seoul_area_xy.csv` | *파생* — **서울특별시** 실시간 도시데이터(citydata) 장소 목록·좌표 | 서울 열린데이터광장 [data.seoul.go.kr](https://data.seoul.go.kr) |
 | `boxoffice_monthly/*.csv` | **영화진흥위원회(KOFIC)** — 영화관입장권 통합전산망, **한국문화정보원** 문화빅데이터플랫폼 제공 "KOBIS 박스오피스 영화정보" | [bigdata-culture.kr](https://www.bigdata-culture.kr) |
+| `movies_first_month.csv` | *파생* — 위 `boxoffice_monthly`(영화진흥위원회)를 영화별로 합친 표. 최종관객은 **월별 상위 100위에 든 달의 관객만 더한 값**이라 실제 누적과 다를 수 있음 | (파생물) |
 | `seoul_congestion_log.csv` | **서울특별시** — 실시간 도시데이터(citydata_ppltn) | 서울 열린데이터광장 [data.seoul.go.kr](https://data.seoul.go.kr) |
 | `danggok_meals_184.csv` | **교육부·서울특별시교육청** — 나이스 급식식단정보(mealServiceDietInfo), 당곡고등학교 중식 | 나이스 교육정보 개방 포털 [open.neis.go.kr](https://open.neis.go.kr) |
 
